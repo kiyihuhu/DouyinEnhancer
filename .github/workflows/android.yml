@@ -17,7 +17,7 @@ on:
       - ".github/workflows/android.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -60,3 +60,15 @@ jobs:
           name: DouyinEnhancer_App_Release
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -m1 '^project.versionName=' gradle.properties | cut -d= -f2 | tr -d '\r ')
+          TAG="v${VERSION}-build.${{ github.run_number }}"
+          gh release create "$TAG" \
+            app/build/outputs/apk/App/release/*.apk \
+            --title "DouyinEnhancer ${TAG}" \
+            --target "${{ github.sha }}" \
+            --generate-notes
