@@ -38,14 +38,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Decode Signing Keystore (optional)
-        if: ${{ secrets.SIGNING_KEY != '' }}
-        run: echo "${{ secrets.SIGNING_KEY }}" | base64 -d > keystore.jks
+      - name: Prepare Signing Keystore (optional)
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > keystore.jks
+          fi
 
       - name: Build APK
         run: bash ./gradlew :app:assembleCIRelease
         env:
-          KEYSTORE_PATH: ${{ secrets.SIGNING_KEY != '' && '../keystore.jks' || '' }}
+          KEYSTORE_PATH: ${{ secrets.SIGNING_KEY && '../keystore.jks' || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
