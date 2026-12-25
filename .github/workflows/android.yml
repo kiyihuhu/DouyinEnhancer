@@ -47,7 +47,7 @@ jobs:
           fi
 
       - name: Build APK
-        run: bash ./gradlew :app:assembleCIRelease
+        run: bash ./gradlew :app:assembleAppRelease
         env:
           KEYSTORE_PATH: ${{ secrets.SIGNING_KEY && '../keystore.jks' || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -57,6 +57,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: DouyinEnhancer_APK
+          name: DouyinEnhancer_App_Release
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
