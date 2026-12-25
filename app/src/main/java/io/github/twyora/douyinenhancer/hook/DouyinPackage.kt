@@ -513,6 +513,10 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             configs.getFollowStatus.nameOrNull,
             configs.getFollowStatus.parameters.valuesListOrNull
         )
+
+        val city get() = Field(configs.city.nameOrNull)
+
+        val ipAttribution get() = Field(configs.ipAttribution.nameOrNull)
     }
 
     class AwemeStatusModule internal constructor(private val configs: Configs.AwemeStatus, private val classLoader: ClassLoader) {
@@ -2681,6 +2685,12 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                     }
                     getFollowStatus = method {
                         name = "getFollowStatus"
+                    }
+                    city = field {
+                        name = "city"
+                    }
+                    ipAttribution = field {
+                        name = "ipAttribution"
                     }
                 }
 

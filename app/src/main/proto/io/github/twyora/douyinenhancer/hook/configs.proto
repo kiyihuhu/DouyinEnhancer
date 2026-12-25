@@ -153,6 +153,8 @@ message Aweme {
   optional Field aid = 17;
   optional Field status = 18;
   optional Method get_follow_status = 19;
+  optional Field city = 20;
+  optional Field ip_attribution = 21;
 }
 
 message AwemeStatus {
