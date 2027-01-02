@@ -20,6 +20,7 @@ data class SettingsContentFeedConfig(
     val forceProgressSeekBarVisible: Boolean,
     val forceDescTimeVisible: Boolean,
     val refineIpAttribution: Boolean,
+    val refineForeignIpAttribution: Boolean,
     val purifyShareLink: Boolean,
     val blockAutoReplay: Boolean,
     val toggleAutoPlay: Boolean,

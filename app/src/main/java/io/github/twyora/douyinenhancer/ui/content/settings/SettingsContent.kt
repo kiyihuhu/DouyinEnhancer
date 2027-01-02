@@ -208,6 +208,17 @@ fun SettingsContentFeedSection(
             feedActions.onRefineIpAttributionChange(it)
         }
 
+        // 精细IP属地 是父开关：开启后才显示子开关 精确国外IP属地
+        if (feedState.refineIpAttribution) {
+            SwitchPreferenceItem(
+                title = stringResource(R.string.pref_feed_refine_foreign_ip_attribution_title),
+                summary = stringResource(R.string.pref_feed_refine_foreign_ip_attribution_summary),
+                checked = feedState.refineForeignIpAttribution
+            ) {
+                feedActions.onRefineForeignIpAttributionChange(it)
+            }
+        }
+
         SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_purify_share_link_title),
             summary = stringResource(R.string.pref_feed_purify_share_link_summary),
@@ -505,6 +516,7 @@ fun SettingsContentPreview() {
                 forceProgressSeekBarVisible = false,
                 forceDescTimeVisible = false,
                 refineIpAttribution = false,
+                refineForeignIpAttribution = false,
                 purifyShareLink = false,
                 blockAutoReplay = false,
                 toggleAutoPlay = false,
@@ -542,6 +554,7 @@ fun SettingsContentPreview() {
                 onForceProgressSeekBarVisibleChange = {},
                 onForceDescTimeVisibleChange = {},
                 onRefineIpAttributionChange = {},
+                onRefineForeignIpAttributionChange = {},
                 onPurifyShareLinkChange = {},
                 onBlockAutoReplayChange = {},
                 onToggleAutoPlayChange = {},

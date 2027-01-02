@@ -10,6 +10,8 @@ import io.github.twyora.douyinenhancer.utils.Reflect.getFieldOrNull
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.setField
+import io.github.twyora.douyinenhancer.utils.IpRegionClassifier
+import io.github.twyora.douyinenhancer.utils.RegionKind
 import io.github.twyora.douyinenhancer.utils.RegionResolver
 
 /**
@@ -49,6 +51,15 @@ object FeedRefineIpAttributionHooker : DouyinBaseHooker() {
                 douyin.videoItemParams.getAweme()
             ) ?: run {
                 YLog.error("$TAG: aweme is null in video item params")
+                return@intercept proceed()
+            }
+
+            // Overseas items carry a GeoNames id in `city`, not a domestic division code;
+            // leave them to FeedRefineForeignIpAttributionHooker.
+            val region = aweme.getFieldOrNull<String>(douyin.aweme.region)
+            val ipAttribution = aweme.getFieldOrNull<String>(douyin.aweme.ipAttribution)
+            val cityCode = aweme.getFieldOrNull<String>(douyin.aweme.city)
+            if (IpRegionClassifier.classify(region, ipAttribution, cityCode) == RegionKind.FOREIGN) {
                 return@intercept proceed()
             }
 

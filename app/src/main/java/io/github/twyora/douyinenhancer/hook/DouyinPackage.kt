@@ -528,6 +528,8 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
         val ipAttribution get() = Field(configs.ipAttribution.nameOrNull)
 
+        val region get() = Field(configs.region.nameOrNull)
+
         fun getFollowStatus() = Method(
             configs.getFollowStatus.nameOrNull,
             configs.getFollowStatus.parameters.valuesListOrNull
@@ -2830,6 +2832,9 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                     }
                     ipAttribution = field {
                         name = "ipAttribution"
+                    }
+                    region = field {
+                        name = "region"
                     }
                 }
 

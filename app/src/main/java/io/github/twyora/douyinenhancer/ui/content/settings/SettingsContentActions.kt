@@ -25,6 +25,7 @@ class SettingsContentFeedActions(
     val onForceProgressSeekBarVisibleChange: (Boolean) -> Unit,
     val onForceDescTimeVisibleChange: (Boolean) -> Unit,
     val onRefineIpAttributionChange: (Boolean) -> Unit,
+    val onRefineForeignIpAttributionChange: (Boolean) -> Unit,
     val onPurifyShareLinkChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
     val onToggleAutoPlayChange: (Boolean) -> Unit,

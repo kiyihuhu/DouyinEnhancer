@@ -155,6 +155,7 @@ message Aweme {
   optional Method get_follow_status = 19;
   optional Field city = 20;
   optional Field ip_attribution = 21;
+  optional Field region = 22;
 }
 
 message VideoItemParams {

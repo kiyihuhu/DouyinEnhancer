@@ -94,6 +94,7 @@ class SettingsContentViewModel : ViewModel() {
             forceProgressSeekBarVisible.observe(),
             forceDescTimeVisible.observe(),
             refineIpAttribution.observe(),
+            refineForeignIpAttribution.observe(),
             purifyShareLink.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
@@ -110,13 +111,14 @@ class SettingsContentViewModel : ViewModel() {
                 forceProgressSeekBarVisible = values[4],
                 forceDescTimeVisible = values[5],
                 refineIpAttribution = values[6],
-                purifyShareLink = values[7],
-                blockAutoReplay = values[8],
-                blockAutoResumePlayback = values[9],
-                keepInheritedSpeed = values[10],
-                toggleAutoPlay = values[11],
-                blockStoryTurnProfile = values[12],
-                blockLiveTurnProfile = values[13]
+                refineForeignIpAttribution = values[7],
+                purifyShareLink = values[8],
+                blockAutoReplay = values[9],
+                blockAutoResumePlayback = values[10],
+                keepInheritedSpeed = values[11],
+                toggleAutoPlay = values[12],
+                blockStoryTurnProfile = values[13],
+                blockLiveTurnProfile = values[14]
             )
         }
     }
@@ -185,6 +187,7 @@ class SettingsContentViewModel : ViewModel() {
                     forceProgressSeekBarVisible = forceProgressSeekBarVisible.defValue,
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
                     refineIpAttribution = refineIpAttribution.defValue,
+                    refineForeignIpAttribution = refineForeignIpAttribution.defValue,
                     purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     toggleAutoPlay = toggleAutoPlay.defValue,
@@ -453,6 +456,16 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setRefineIpAttribution(enable: Boolean) {
         ConfigManager.feed.refineIpAttribution.value = enable
+        // 精细IP属地 是父开关：关闭时同时关闭 精确国外IP属地
+        if (!enable) {
+            ConfigManager.feed.refineForeignIpAttribution.value = false
+        }
+    }
+
+    fun setRefineForeignIpAttribution(enable: Boolean) {
+        // 只有 精细IP属地 开启时才允许打开 精确国外IP属地
+        if (enable && !ConfigManager.feed.refineIpAttribution.value) return
+        ConfigManager.feed.refineForeignIpAttribution.value = enable
     }
 
     fun setPurifyShareLink(enable: Boolean) {
