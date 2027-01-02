@@ -22,7 +22,8 @@ object ForeignRegionResolver {
     private const val CACHE_FILE = "douyinenhancer_foreign_region.json"
     private const val ENDPOINT = "https://query-next.wikidata.org/sparql"
     private const val USER_AGENT =
-        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 DouyinEnhancer/1.6"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+    private const val API_USER_AGENT = "query-service-ui (https://query-next.wikidata.org)"
     private const val CONNECT_TIMEOUT_MS = 3000
     private const val READ_TIMEOUT_MS = 5000
     private const val JOIN_TIMEOUT_MS = 6000L
@@ -94,6 +95,7 @@ bd:serviceParam wikibase:language "zh-hans,zh,en".
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             setRequestProperty("Accept", "application/sparql-results+json")
+            setRequestProperty("api-user-agent", API_USER_AGENT)
             setRequestProperty("User-Agent", USER_AGENT)
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
