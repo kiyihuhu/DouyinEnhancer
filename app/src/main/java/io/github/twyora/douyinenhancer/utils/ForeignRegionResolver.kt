@@ -7,15 +7,18 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Resolves a GeoNames id (stored in `Aweme.city` for overseas videos) into a place string
  * such as "美国-加利福尼亚州-克恩县" using the Wikidata Query Service (property P1566).
  *
+ * Like the iOS DYYY tweak, lookups never block the UI thread: the hook only reads the
+ * cache ([cached]) and fires a background prefetch ([prefetch]) on a cache miss. Once the
+ * background fetch completes, the result is served from cache on the next bind.
+ *
  * Results are cached in memory and persisted to sharedFiles so each id is requested at most
- * once. The network call runs on a worker thread with a bounded wait, because the hook
- * callback is invoked on the main thread.
+ * once per process; failed lookups are negatively cached for a short time to avoid
+ * hammering the API while scrolling.
  */
 object ForeignRegionResolver {
     private const val TAG = "ForeignRegionResolver"
@@ -26,16 +29,17 @@ object ForeignRegionResolver {
     private const val API_USER_AGENT = "query-service-ui (https://query-next.wikidata.org)"
     private const val CONNECT_TIMEOUT_MS = 3000
     private const val READ_TIMEOUT_MS = 5000
-    private const val JOIN_TIMEOUT_MS = 6000L
-    private const val NEGATIVE_TTL_MS = 10 * 60 * 1000L
+    private const val NEGATIVE_TTL_MS = 2 * 60 * 1000L
 
     private val cache = ConcurrentHashMap<String, String>()
     private val negativeUntil = ConcurrentHashMap<String, Long>()
+    private val inFlight = ConcurrentHashMap.newKeySet<String>()
 
     @Volatile
     private var diskLoaded = false
 
-    fun resolve(geonameId: String?, language: String? = null): String? {
+    /** Non-blocking cache lookup; returns the resolved place string or null on miss. */
+    fun cached(language: String?, geonameId: String?): String? {
         val id = geonameId?.trim().orEmpty()
         if (id.isEmpty() || id.any { !it.isDigit() }) return null
         val lang = ForeignRegionLanguages.sanitize(language)
@@ -51,25 +55,45 @@ object ForeignRegionResolver {
         if (lang == ForeignRegionLanguages.DEFAULT) {
             cache[id]?.let { return it }
         }
+        return null
+    }
 
+    /**
+     * Fire-and-forget background prefetch. Safe to call on every bind: in-flight requests,
+     * cached results and the negative cache all deduplicate the actual network call.
+     */
+    fun prefetch(language: String?, geonameId: String?) {
+        val id = geonameId?.trim().orEmpty()
+        if (id.isEmpty() || id.any { !it.isDigit() }) return
+        val lang = ForeignRegionLanguages.sanitize(language)
+        val key = "$lang|$id"
+
+        if (cache.containsKey(key)) return
+        if (lang == ForeignRegionLanguages.DEFAULT && cache.containsKey(id)) return
         val now = System.currentTimeMillis()
         val until = negativeUntil[key]
-        if (until != null && until > now) return null
+        if (until != null && until > now) return
+        if (!inFlight.add(key)) return
 
-        synchronized(this) {
-            cache[key]?.let { return it }
-            val fetched = fetchAwait(id, lang)
-            if (fetched != null) {
-                cache[key] = fetched
-                negativeUntil.remove(key)
-                saveDisk()
-                YLog.info("$TAG: $key -> $fetched")
-                return fetched
+        Thread({
+            try {
+                val fetched = fetch(id, lang)
+                if (fetched != null) {
+                    cache[key] = fetched
+                    negativeUntil.remove(key)
+                    saveDisk()
+                    YLog.info("$TAG: $key -> $fetched")
+                } else {
+                    negativeUntil[key] = System.currentTimeMillis() + NEGATIVE_TTL_MS
+                    YLog.warn("$TAG: no result for $key")
+                }
+            } finally {
+                inFlight.remove(key)
             }
-            negativeUntil[key] = System.currentTimeMillis() + NEGATIVE_TTL_MS
-            YLog.warn("$TAG: no result for $key")
+        }, "dy-foreign-region").apply {
+            isDaemon = true
+            start()
         }
-        return null
     }
 
     private fun queryFor(id: String, language: String): String =
@@ -87,17 +111,6 @@ bd:serviceParam wikibase:language "$language".
 }
 }
 }""".trimIndent()
-
-    private fun fetchAwait(id: String, language: String): String? {
-        val result = AtomicReference<String?>(null)
-        val worker = Thread({
-            result.set(fetch(id, language))
-        }, "dy-foreign-region")
-        worker.isDaemon = true
-        worker.start()
-        worker.join(JOIN_TIMEOUT_MS)
-        return if (worker.isAlive) null else result.get()
-    }
 
     private fun fetch(id: String, language: String): String? = runCatching {
         val url = URL("$ENDPOINT?format=json&query=" + URLEncoder.encode(queryFor(id, language), "UTF-8"))
