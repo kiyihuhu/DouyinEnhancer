@@ -21,7 +21,8 @@ object ForeignRegionResolver {
     private const val TAG = "ForeignRegionResolver"
     private const val CACHE_FILE = "douyinenhancer_foreign_region.json"
     private const val ENDPOINT = "https://query-next.wikidata.org/sparql"
-    private const val USER_AGENT = "DouyinEnhancer/1.6 (Android Xposed module)"
+    private const val USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 DouyinEnhancer/1.6"
     private const val CONNECT_TIMEOUT_MS = 3000
     private const val READ_TIMEOUT_MS = 5000
     private const val JOIN_TIMEOUT_MS = 6000L
