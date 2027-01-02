@@ -112,6 +112,7 @@ class SettingsContentViewModel : ViewModel() {
                 forceDescTimeVisible = values[5],
                 refineIpAttribution = values[6],
                 refineForeignIpAttribution = values[7],
+                foreignIpAttributionLanguage = "",
                 purifyShareLink = values[8],
                 blockAutoReplay = values[9],
                 blockAutoResumePlayback = values[10],
@@ -120,6 +121,8 @@ class SettingsContentViewModel : ViewModel() {
                 blockStoryTurnProfile = values[13],
                 blockLiveTurnProfile = values[14]
             )
+        }.combine(foreignIpAttributionLanguage.observe()) { config, language ->
+            config.copy(foreignIpAttributionLanguage = language)
         }
     }
 
@@ -188,6 +191,7 @@ class SettingsContentViewModel : ViewModel() {
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
                     refineIpAttribution = refineIpAttribution.defValue,
                     refineForeignIpAttribution = refineForeignIpAttribution.defValue,
+                    foreignIpAttributionLanguage = foreignIpAttributionLanguage.defValue,
                     purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     toggleAutoPlay = toggleAutoPlay.defValue,
@@ -466,6 +470,10 @@ class SettingsContentViewModel : ViewModel() {
         // 只有 精细IP属地 开启时才允许打开 精确国外IP属地
         if (enable && !ConfigManager.feed.refineIpAttribution.value) return
         ConfigManager.feed.refineForeignIpAttribution.value = enable
+    }
+
+    fun setForeignIpAttributionLanguage(language: String) {
+        ConfigManager.feed.foreignIpAttributionLanguage.value = language
     }
 
     fun setPurifyShareLink(enable: Boolean) {

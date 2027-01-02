@@ -21,6 +21,7 @@ data class SettingsContentFeedConfig(
     val forceDescTimeVisible: Boolean,
     val refineIpAttribution: Boolean,
     val refineForeignIpAttribution: Boolean,
+    val foreignIpAttributionLanguage: String,
     val purifyShareLink: Boolean,
     val blockAutoReplay: Boolean,
     val toggleAutoPlay: Boolean,

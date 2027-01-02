@@ -661,6 +661,9 @@ class MainActivity : ComponentActivity() {
                 onRefineForeignIpAttributionChange = {
                     vm.setRefineForeignIpAttribution(it)
                 },
+                onForeignIpAttributionLanguageChange = {
+                    vm.setForeignIpAttributionLanguage(it)
+                },
                 onForceProgressSeekBarVisibleChange = {
                     vm.setForceProgressSeekBarVisible(it)
                 },

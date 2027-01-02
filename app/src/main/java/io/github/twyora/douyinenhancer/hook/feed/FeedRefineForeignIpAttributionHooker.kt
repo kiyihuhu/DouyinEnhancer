@@ -80,7 +80,10 @@ object FeedRefineForeignIpAttributionHooker : DouyinBaseHooker() {
         val city = aweme.getFieldOrNull<String>(douyin.aweme.city)
         if (IpRegionClassifier.classify(region, ipAttribution, city) != RegionKind.FOREIGN) return
 
-        val resolved = ForeignRegionResolver.resolve(city) ?: return
+        val resolved = ForeignRegionResolver.resolve(
+            city,
+            ConfigManager.feed.foreignIpAttributionLanguage.value
+        ) ?: return
         if (ipAttribution == resolved) return
 
         aweme.setField(douyin.aweme.ipAttribution, resolved)

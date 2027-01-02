@@ -35,35 +35,44 @@ object ForeignRegionResolver {
     @Volatile
     private var diskLoaded = false
 
-    fun resolve(geonameId: String?): String? {
+    fun resolve(geonameId: String?, language: String? = null): String? {
         val id = geonameId?.trim().orEmpty()
         if (id.isEmpty() || id.any { !it.isDigit() }) return null
+        val lang = ForeignRegionLanguages.sanitize(language)
+        val key = "$lang|$id"
 
-        cache[id]?.let { return it }
+        cache[key]?.let { return it }
+        // 兼容旧版本只按 id 缓存的条目
+        if (lang == ForeignRegionLanguages.DEFAULT) {
+            cache[id]?.let { return it }
+        }
         ensureDiskLoaded()
-        cache[id]?.let { return it }
+        cache[key]?.let { return it }
+        if (lang == ForeignRegionLanguages.DEFAULT) {
+            cache[id]?.let { return it }
+        }
 
         val now = System.currentTimeMillis()
-        val until = negativeUntil[id]
+        val until = negativeUntil[key]
         if (until != null && until > now) return null
 
         synchronized(this) {
-            cache[id]?.let { return it }
-            val fetched = fetchAwait(id)
+            cache[key]?.let { return it }
+            val fetched = fetchAwait(id, lang)
             if (fetched != null) {
-                cache[id] = fetched
-                negativeUntil.remove(id)
+                cache[key] = fetched
+                negativeUntil.remove(key)
                 saveDisk()
-                YLog.info("$TAG: $id -> $fetched")
+                YLog.info("$TAG: $key -> $fetched")
                 return fetched
             }
-            negativeUntil[id] = System.currentTimeMillis() + NEGATIVE_TTL_MS
-            YLog.warn("$TAG: no result for $id")
+            negativeUntil[key] = System.currentTimeMillis() + NEGATIVE_TTL_MS
+            YLog.warn("$TAG: no result for $key")
         }
         return null
     }
 
-    private fun queryFor(id: String): String =
+    private fun queryFor(id: String, language: String): String =
         """SELECT (CONCAT(?countryLabel, "-", ?stateLabel, "-", ?countyLabel) AS ?place)
 WHERE {
 {
@@ -73,16 +82,16 @@ WHERE {
 OPTIONAL { ?county wdt:P17 ?country . }
 OPTIONAL { ?county wdt:P131 ?state . }
 SERVICE wikibase:label {
-bd:serviceParam wikibase:language "zh-hans,zh,en".
+bd:serviceParam wikibase:language "$language".
 }
 }
 }
 }""".trimIndent()
 
-    private fun fetchAwait(id: String): String? {
+    private fun fetchAwait(id: String, language: String): String? {
         val result = AtomicReference<String?>(null)
         val worker = Thread({
-            result.set(fetch(id))
+            result.set(fetch(id, language))
         }, "dy-foreign-region")
         worker.isDaemon = true
         worker.start()
@@ -90,8 +99,8 @@ bd:serviceParam wikibase:language "zh-hans,zh,en".
         return if (worker.isAlive) null else result.get()
     }
 
-    private fun fetch(id: String): String? = runCatching {
-        val url = URL("$ENDPOINT?format=json&query=" + URLEncoder.encode(queryFor(id), "UTF-8"))
+    private fun fetch(id: String, language: String): String? = runCatching {
+        val url = URL("$ENDPOINT?format=json&query=" + URLEncoder.encode(queryFor(id, language), "UTF-8"))
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             setRequestProperty("Accept", "application/sparql-results+json")

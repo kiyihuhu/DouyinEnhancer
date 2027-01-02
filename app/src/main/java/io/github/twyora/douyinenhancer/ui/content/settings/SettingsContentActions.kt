@@ -26,6 +26,7 @@ class SettingsContentFeedActions(
     val onForceDescTimeVisibleChange: (Boolean) -> Unit,
     val onRefineIpAttributionChange: (Boolean) -> Unit,
     val onRefineForeignIpAttributionChange: (Boolean) -> Unit,
+    val onForeignIpAttributionLanguageChange: (String) -> Unit,
     val onPurifyShareLinkChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
     val onToggleAutoPlayChange: (Boolean) -> Unit,

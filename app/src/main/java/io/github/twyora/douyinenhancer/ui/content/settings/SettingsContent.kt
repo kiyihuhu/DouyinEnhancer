@@ -22,9 +22,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.twyora.douyinenhancer.R
+import io.github.twyora.douyinenhancer.ui.components.DropdownPreferenceItem
 import io.github.twyora.douyinenhancer.ui.components.PreferenceCategory
 import io.github.twyora.douyinenhancer.ui.components.PreferenceItem
 import io.github.twyora.douyinenhancer.ui.components.SwitchPreferenceItem
+import io.github.twyora.douyinenhancer.utils.ForeignRegionLanguages
 
 @Composable
 fun SettingsContent(state: SettingsContentConfig, actions: SettingsContentActions, modifier: Modifier = Modifier) {
@@ -216,6 +218,27 @@ fun SettingsContentFeedSection(
                 checked = feedState.refineForeignIpAttribution
             ) {
                 feedActions.onRefineForeignIpAttributionChange(it)
+            }
+
+            // 精确国外IP属地 开启后，选择 Wikidata 返回语言
+            if (feedState.refineForeignIpAttribution) {
+                val languageOptions = listOf(
+                    ForeignRegionLanguages.VALUES[0] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_zh_hans),
+                    ForeignRegionLanguages.VALUES[1] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_zh_hant),
+                    ForeignRegionLanguages.VALUES[2] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_en),
+                    ForeignRegionLanguages.VALUES[3] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_ja),
+                    ForeignRegionLanguages.VALUES[4] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_ko),
+                    ForeignRegionLanguages.VALUES[5] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_de),
+                    ForeignRegionLanguages.VALUES[6] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_fr),
+                    ForeignRegionLanguages.VALUES[7] to stringResource(R.string.pref_feed_foreign_ip_attribution_lang_es)
+                )
+                DropdownPreferenceItem(
+                    title = stringResource(R.string.pref_feed_foreign_ip_attribution_language_title),
+                    summary = stringResource(R.string.pref_feed_foreign_ip_attribution_language_summary),
+                    options = languageOptions,
+                    selectedValue = ForeignRegionLanguages.sanitize(feedState.foreignIpAttributionLanguage),
+                    onValueChange = feedActions.onForeignIpAttributionLanguageChange
+                )
             }
         }
 
@@ -517,6 +540,7 @@ fun SettingsContentPreview() {
                 forceDescTimeVisible = false,
                 refineIpAttribution = false,
                 refineForeignIpAttribution = false,
+                foreignIpAttributionLanguage = ForeignRegionLanguages.DEFAULT,
                 purifyShareLink = false,
                 blockAutoReplay = false,
                 toggleAutoPlay = false,
@@ -555,6 +579,7 @@ fun SettingsContentPreview() {
                 onForceDescTimeVisibleChange = {},
                 onRefineIpAttributionChange = {},
                 onRefineForeignIpAttributionChange = {},
+                onForeignIpAttributionLanguageChange = {},
                 onPurifyShareLinkChange = {},
                 onBlockAutoReplayChange = {},
                 onToggleAutoPlayChange = {},
